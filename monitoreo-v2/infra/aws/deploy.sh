@@ -90,7 +90,8 @@ deploy_frontend() {
     VITE_MICROSOFT_REDIRECT_URI="$site_url" \
     VITE_GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID" \
     npm run build --silent)
-  aws s3 sync "$PROJECT_DIR/frontend/dist/" "s3://$(stack_output FrontendBucketName)/" --exclude "docs/*" --only-show-errors
+  aws s3 sync "$PROJECT_DIR/frontend/dist/" "s3://$(stack_output FrontendBucketName)/" --exclude "docs/*" --exclude "index.html" --only-show-errors
+  aws s3 cp "$PROJECT_DIR/frontend/dist/index.html" "s3://$(stack_output FrontendBucketName)/index.html" --cache-control "no-cache" --content-type text/html --only-show-errors
   aws cloudfront create-invalidation --distribution-id "$(stack_output DistributionId)" --paths "/*" >/dev/null
 }
 
